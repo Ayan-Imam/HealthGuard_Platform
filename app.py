@@ -4,7 +4,7 @@ from functools import lru_cache
 import math, pickle, socket
 import pandas as pd
 import sklearn
-from flask import Flask, jsonify, request, send_from_directory
+from flask import Flask, jsonify, request, send_from_directory, redirect
 from werkzeug.exceptions import HTTPException
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder='frontend', static_url_path='/assets')
@@ -34,7 +34,7 @@ def home(): return send_from_directory(ROOT/'frontend','index.html')
 def dashboard(): return send_from_directory(ROOT/'frontend','dashboard.html')
 
 @app.get('/heart')
-def heart(): return send_from_directory(ROOT/'frontend','heart.html')
+def heart(): return redirect('http://localhost:5000/', code=302)
 @app.get('/kidney')
 def kidney(): return send_from_directory(ROOT/'frontend','kidney.html')
 
