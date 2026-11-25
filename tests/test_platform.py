@@ -18,10 +18,15 @@ class PlatformTests(unittest.TestCase):
         return values
 
     def test_pages_and_assets(self):
-        for route in ['/','/dashboard','/heart','/kidney','/cancer','/assets/style.css','/assets/script.js']:
+        for route in ['/','/dashboard','/kidney','/cancer','/assets/style.css','/assets/script.js']:
             with self.subTest(route=route):
                 with self.client.get(route) as response: self.assertEqual(response.status_code,200)
         self.assertEqual(self.client.get('/assets/../app.py').status_code,404)
+
+    def test_heart_opens_full_predictor_directly(self):
+        response = self.client.get('/heart')
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.headers['Location'], 'http://localhost:5000/')
 
     def test_predictions_match_models_and_disease_class(self):
         for module in ['kidney','cancer']:
