@@ -141,3 +141,75 @@ function renderRadar(vals) {
   radarInst = new Chart(ctx, {
     type: "radar",
     data: {
+      labels: RADAR_METRICS.map(m => m.label),
+      datasets: [
+        { label: "This Patient", data: patient,
+          backgroundColor: "rgba(25,25,112,0.12)", borderColor: "#191970", borderWidth: 2.5,
+          pointBackgroundColor: "#191970", pointBorderColor: "#fff", pointBorderWidth: 1.5, pointRadius: 5, pointHoverRadius: 7 },
+        { label: "Healthy Baseline", data: healthy,
+          backgroundColor: "rgba(39,174,96,0.08)", borderColor: "#27ae60", borderWidth: 2,
+          pointBackgroundColor: "#27ae60", pointBorderColor: "#fff", pointBorderWidth: 1.5, pointRadius: 4, pointHoverRadius: 6, borderDash: [5,4] }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      animation: { duration: 1000, easing: "easeOutQuart" },
+      scales: { r: {
+        min: 0, max: 100,
+        ticks: { stepSize: 25, display: false, backdropColor: "transparent" },
+        grid: { color: "rgba(25,25,112,0.08)" },
+        angleLines: { color: "rgba(25,25,112,0.08)" },
+        pointLabels: { color: "#726D7B", font: { size: 11, family: "'Heebo', sans-serif" } }
+      }},
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: c => ` ${c.dataset.label}: ${c.raw}/100` } }
+      }
+    }
+  });
+}
+
+// ── Polar Area (Feature Importance) ──────────────────────────
+function renderPolar(importances) {
+  if (polarInst) polarInst.destroy();
+  const ctx = $("polarChart").getContext("2d");
+  const sorted = Object.entries(importances).sort((a,b) => b[1]-a[1]);
+  const labels = sorted.map(([k]) => FEATURE_LABELS[k] || k);
+  const data   = sorted.map(([,v]) => parseFloat((v*100).toFixed(2)));
+  const pal = ["#191970","#e74c3c","#FBA504","#27ae60","#8e44ad","#2980b9","#e67e22","#1abc9c","#c0392b","#f39c12","#2c3e50","#16a085","#d35400"];
+  polarInst = new Chart(ctx, {
+    type: "polarArea",
+    data: {
+      labels,
+      datasets: [{ data, hoverOffset: 6,
+        backgroundColor: pal.map(c => c + "30"),
+        borderColor: pal, borderWidth: 1.5,
+        hoverBackgroundColor: pal.map(c => c + "55") }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      animation: { duration: 1000, easing: "easeOutQuart" },
+      scales: { r: { grid: { color: "rgba(25,25,112,0.07)" }, ticks: { display: false, backdropColor: "transparent" } }},
+      plugins: {
+        legend: {
+          display: true, position: "bottom",
+          labels: { color: "#726D7B", font: { size: 9, family: "'Heebo', sans-serif" }, boxWidth: 10, padding: 8,
+            generateLabels(chart) {
+              return chart.data.labels.map((lbl, i) => ({
+                text: lbl, fillStyle: chart.data.datasets[0].borderColor[i],
+                strokeStyle: chart.data.datasets[0].borderColor[i], lineWidth: 0
+              }));
+            }
+          }
+        },
+        tooltip: { callbacks: { label: c => ` Importance: ${c.raw.toFixed(1)}%` } }
+      }
+    }
+  });
+}
+
+// ── Risk Areas ────────────────────────────────────────────────
+function renderRiskAreas(vals, importances) {
+  const list = $("riskAreasList");
+  list.innerHTML = "";
+  const scored = RISK_DEFS.map(d => {
