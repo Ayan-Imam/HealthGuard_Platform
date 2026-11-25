@@ -21,3 +21,24 @@ const counterObserver = new IntersectionObserver(entries => entries.forEach(entr
   requestAnimationFrame(tick); counterObserver.unobserve(el);
 }));
 $$('[data-count]').forEach(el=>counterObserver.observe(el));
+async function readJSON(url,options={}) {
+  const response=await fetch(url,{...options,signal:AbortSignal.timeout(15000)});
+  const data=await response.json();
+  if(!response.ok)throw new Error(data.error || 'Request failed. Please try again.');
+  return data;
+}
+async function updateStatus(){
+  if(!$$('[data-status]').length)return;
+  try{
+    const data=await readJSON('/api/status');
+    for(const name of ['kidney','cancer']){
+      $$(`[data-status="${name}"]`).forEach(el=>el.textContent=data[name].ready?'Model ready':'Training required');
+      $$(`[data-accuracy="${name}"]`).forEach(el=>el.textContent=data[name].ready?`${(100*data[name].accuracy).toFixed(2)}% held-out accuracy`:'Not evaluated');
+    }
+    $$('[data-status="heart"]').forEach(el=>el.textContent=data.heart.port_open?'Port 5000 reachable':'Launch standalone app');
+    if($('#activeCount'))$('#activeCount').textContent=`${Number(data.kidney.ready)+Number(data.cancer.ready)}/2`;
+    if($('#platformStatus'))$('#platformStatus').textContent='Online';
+  }catch(error){$$('[data-status]').forEach(el=>el.textContent='Status unavailable');if($('#platformStatus'))$('#platformStatus').textContent='Unavailable';}
+}
+updateStatus();
+if($$('[data-status]').length)setInterval(updateStatus,30000);
