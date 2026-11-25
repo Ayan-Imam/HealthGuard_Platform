@@ -27,3 +27,12 @@ def train():
     model.fit(train_X,train_y)
     predicted = model.predict(test_X)
     metrics = {'accuracy': float(accuracy_score(test_y,predicted)), 'samples':len(X), 'test_samples':len(test_X), 'confusion_matrix':confusion_matrix(test_y,predicted).tolist(), 'evaluation':'Stratified held-out 20%; training-only median imputation'}
+    reference = train_X[train_y == 0]
+    bands = {f: [float(reference[f].quantile(.1)),float(reference[f].quantile(.9))] for f in FEATURES}
+    payload = {'model':model,'features':FEATURES,'categories':CATEGORIES,'reference':bands,'defaults':train_X.median().to_dict(),'metrics':metrics,'sklearn_version':sklearn.__version__}
+    (ROOT/'models').mkdir(exist_ok=True)
+    with (ROOT/'models/kidney_model.pkl').open('wb') as stream: pickle.dump(payload,stream)
+    (ROOT/'models/kidney_metrics.json').write_text(json.dumps(metrics,indent=2))
+    print(json.dumps(metrics,indent=2))
+if __name__ == '__main__': train()
+
