@@ -12,11 +12,9 @@ python -m venv venv
 .\venv\Scripts\python data\train_kidney.py
 .\venv\Scripts\python data\train_cancer.py
 .\venv\Scripts\python app.py
-# Separate terminal:
-.\venv\Scripts\python modules\heart_disease\app.py
 ```
 
-Platform: http://127.0.0.1:8000. Heart: http://127.0.0.1:5000.
+Platform: http://localhost:8000. Full Heart predictor: http://localhost:8000/heart. All three predictors run with one server.
 The original Heart_Disease_Classification folder remains untouched.
 
 ## Structure
@@ -52,4 +50,4 @@ Run tests: `venv\Scripts\python -m unittest discover -s tests -v`.
 
 The platform binds to localhost with debug disabled. It is a local educational demo, not a production clinical service. The imported Heart app retains its original development-server behavior. No public deployment was requested or performed.
 
-Heart navigation links open `http://localhost:5000/` directly. The legacy `/heart` route redirects there for old bookmarks. Start the Heart app in a second terminal before opening it. There is no intermediate launcher page.
+Heart navigation opens `/heart` on the platform server. Its assets are served at `/heart/assets/` and predictions at `POST /predict-heart`. No separate Heart process is required. The standalone module remains available optionally.
