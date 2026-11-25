@@ -89,3 +89,18 @@ def cancer(): return send_from_directory(ROOT/'frontend','cancer.html')
 
 @app.post('/predict-cancer')
 def predict_cancer(): return predict('cancer')
+@app.get('/api/status')
+def status():
+    result = {}
+    for module in ['kidney','cancer']:
+        try: result[module] = {'ready':True,**artifact(module)['metrics']}
+        except (OSError,RuntimeError): result[module] = {'ready':False}
+    try:
+        with socket.create_connection(('127.0.0.1',5000),timeout=.3): connected = True
+    except OSError: connected = False
+    result['heart'] = {'port_open':connected, 'note':'Port reachability only; imported model not independently evaluated.'}
+    return jsonify(result)
+
+if __name__ == '__main__':
+    app.run(host='127.0.0.1',port=8000,debug=False)
+
