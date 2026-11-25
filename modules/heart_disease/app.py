@@ -41,3 +41,47 @@ def train_model():
 
     X = df[FEATURES]
     y = df["target"]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42
+    )
+
+    print("[INFO] Training RandomForestClassifier ...")
+    model = RandomForestClassifier(n_estimators=100, random_state=42)
+    model.fit(X_train, y_train)
+
+    accuracy = model.score(X_test, y_test)
+    print(f"[INFO] Model accuracy on test set: {accuracy * 100:.2f}%")
+
+    importance_dict = dict(zip(FEATURES, model.feature_importances_.tolist()))
+    return model, importance_dict
+
+
+def load_or_train():
+    """Return cached model if available, otherwise train and cache."""
+    if os.path.exists(MODEL_PATH):
+        try:
+            with open(MODEL_PATH, "rb") as f:
+                payload = pickle.load(f)
+            print("[INFO] Loaded cached model from model_cache.pkl")
+            return payload["model"], payload["importances"]
+        except Exception as e:
+            print(f"[WARN] Cache load failed ({e}), retraining ...")
+
+    model, importances = train_model()
+
+    with open(MODEL_PATH, "wb") as f:
+        pickle.dump({"model": model, "importances": importances}, f)
+    print("[INFO] Model saved to model_cache.pkl")
+
+    return model, importances
+
+
+# Train once at startup
+MODEL, FEATURE_IMPORTANCES = load_or_train()
+
+
+# -- Routes -------------------------------------------------------------------
+
+@app.route("/")
+def index():
