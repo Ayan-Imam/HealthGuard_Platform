@@ -8,7 +8,7 @@ Use Python 3.13.7 and a dedicated environment; do not reuse the original Heart e
 
 ```powershell
 python -m venv venv
-.\venv\Scripts\python -m pip install -r requirements.txt
+.\venv\Scripts\python -m pip install -r requirements-lock.txt
 .\venv\Scripts\python data\train_kidney.py
 .\venv\Scripts\python data\train_cancer.py
 .\venv\Scripts\python app.py
@@ -35,3 +35,19 @@ Probabilities are uncalibrated forest vote scores, not an individual's disease p
 ## Git history
 
 Each file and meaningful implementation stage is committed separately. Heart commits explicitly record an import of pre-existing work. Remote: https://github.com/Ayan-Imam/HealthGuard_Platform.git. No push is performed automatically.
+
+## Verified environment and evaluation
+
+Python 3.13.7 (64-bit Windows). Direct dependencies were resolved with pip --dry-run --only-binary before installation. The full installed graph is pinned in requirements-lock.txt; pip check reports no broken requirements. Matplotlib is included for the copied Heart analysis scripts. Chart.js is pinned to 4.4.3 via CDN; Google Fonts and charts need internet access. Numeric results and tables remain available if Chart.js fails to load.
+
+| Model | Held-out result | Holdout |
+| --- | --- | --- |
+| Kidney | 100% | 80 records |
+| Cancer, simplified 10-input UI | 94.74% | 114 records |
+| Cancer, full 30 inputs (comparison only) | 95.61% | 114 records |
+
+These scores are one deterministic split, not cross-validation or external clinical validation. Small datasets can produce optimistic estimates. Models carry their scikit-learn version; retrain after changing it. Only load pickle files you trust.
+
+Run tests: `venv\Scripts\python -m unittest discover -s tests -v`.
+
+The platform binds to localhost with debug disabled. It is a local educational demo, not a production clinical service. The imported Heart app retains its original development-server behavior. No public deployment was requested or performed.
