@@ -42,3 +42,31 @@ async function updateStatus(){
 }
 updateStatus();
 if($$('[data-status]').length)setInterval(updateStatus,30000);
+const form=$('#predictForm');
+const moduleName=document.body.dataset.module;
+let metadata=null;
+const charts={};
+const names={age:'Age',bp:'Blood pressure',sg:'Specific gravity',al:'Albumin',su:'Urine sugar',rbc:'Red blood cells',pc:'Pus cells',pcc:'Pus cell clumps',ba:'Bacteria',bgr:'Random blood glucose',bu:'Blood urea',sc:'Serum creatinine',sod:'Sodium',pot:'Potassium',hemo:'Hemoglobin',pcv:'Packed cell volume',wc:'White blood cells',rc:'Red blood cell count',htn:'Hypertension',dm:'Diabetes mellitus',cad:'Coronary artery disease',appet:'Appetite',pe:'Pedal edema',ane:'Anemia'};
+function label(key){return names[key]||key.replace(/^mean /,'').replace(/^./,c=>c.toUpperCase());}
+function fmt(value){return Number(value).toLocaleString(undefined,{maximumFractionDigits:4});}
+if(form){
+  readJSON(`/api/metadata/${moduleName}`).then(data=>{
+    metadata=data;
+    $('#modelAccuracy').textContent=`${(data.metrics.accuracy*100).toFixed(2)}%`;
+    $$('[data-model-accuracy]').forEach(el=>el.textContent=`${(data.metrics.accuracy*100).toFixed(2)}%`);
+    $$('[data-reference]').forEach(el=>{const band=data.reference[el.dataset.reference];if(band)el.textContent=`Dataset reference: ${fmt(band[0])}–${fmt(band[1])}`;});
+    $('#sampleButton').disabled=false;
+  }).catch(error=>{$('#formError').textContent=error.message;});
+  $('#sampleButton').addEventListener('click',()=>{
+    if(!metadata)return;
+    for(const [key,value] of Object.entries(metadata.defaults)){
+      const input=form.elements.namedItem(key);if(!input)continue;
+      const options=metadata.categories[key];
+      if(options)input.value=options[Math.round(value)];
+      else input.value=String(Number(Number(value).toPrecision(6)));
+    }
+    $('#sampleNotice').textContent='Demo values loaded from training medians. These do not represent a real patient.';
+    $('#result').hidden=true;
+  });
+  form.addEventListener('reset',()=>{$('#result').hidden=true;$('#formError').textContent='';$('#sampleNotice').textContent='';});
+}
