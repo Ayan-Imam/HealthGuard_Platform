@@ -25,8 +25,18 @@ class PlatformTests(unittest.TestCase):
 
     def test_heart_opens_full_predictor_directly(self):
         response = self.client.get('/heart')
-        self.assertEqual(response.status_code, 302)
-        self.assertEqual(response.headers['Location'], 'http://localhost:5000/')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'/heart/assets/style.css', response.data)
+        response.close()
+        with self.client.get('/heart/assets/script.js') as script:
+            self.assertIn(b'fetch("/predict-heart",', script.data)
+        with self.client.get('/heart/assets/style.css') as style:
+            self.assertEqual(style.status_code, 200)
+        values = dict(zip(['age','sex','cp','trestbps','chol','fbs','restecg','thalach','exang','oldpeak','slope','ca','thal'], [55,1,0,130,240,0,1,150,0,1,1,0,2]))
+        result = self.client.post('/predict-heart', json=values)
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(len(result.json['feature_importances']), 13)
+        self.assertEqual(self.client.post('/predict-heart', json={}).status_code, 400)
 
     def test_predictions_match_models_and_disease_class(self):
         for module in ['kidney','cancer']:
