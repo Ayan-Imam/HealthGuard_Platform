@@ -307,3 +307,157 @@
         <p>Number of major vessels coloured by fluoroscopy (0–3)</p>
       </div>
 
+      <div class="feature-item sk-reveal sk-reveal-delay-3">
+        <div class="feat-icon-box">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+        </div>
+        <h6>Thalassemia</h6>
+        <p>Blood disorder type — fixed defect strongly predicts disease</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     STATS BAND
+     ================================================================ -->
+<div class="fact-band">
+  <div class="sk-container">
+    <div class="fact-grid">
+
+      <div class="fact-item sk-reveal sk-reveal-delay-1">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        <span class="fact-num" data-count="85">0</span>
+        <div class="fact-underline"></div>
+        <span class="fact-label">% Model Accuracy</span>
+      </div>
+
+      <div class="fact-item sk-reveal sk-reveal-delay-2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="20" x2="12" y2="10"/><line x1="18" y1="20" x2="18" y2="4"/><line x1="6" y1="20" x2="6" y2="16"/></svg>
+        <span class="fact-num" data-count="100">0</span>
+        <div class="fact-underline"></div>
+        <span class="fact-label">Decision Trees</span>
+      </div>
+
+      <div class="fact-item sk-reveal sk-reveal-delay-3">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span class="fact-num" data-count="13">0</span>
+        <div class="fact-underline"></div>
+        <span class="fact-label">Clinical Features</span>
+      </div>
+
+      <div class="fact-item sk-reveal sk-reveal-delay-4">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span class="fact-num" data-count="303">0</span>
+        <div class="fact-underline"></div>
+        <span class="fact-label">Training Samples</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================================================================
+     PREDICTION FORM
+     ================================================================ -->
+<section class="form-section" id="predict">
+  <div class="sk-container">
+    <div class="section-eyebrow sk-reveal">— — RISK ASSESSMENT — —</div>
+    <h2 class="section-heading sk-reveal">Enter Your Clinical Data</h2>
+    <p class="section-subtext sk-reveal">
+      All 13 fields are required. The model combines every feature to produce your personal risk score.
+    </p>
+
+    <div class="info-banner sk-reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <p>This tool is for <strong>educational purposes only</strong> and does not constitute medical advice. Always consult a qualified cardiologist for clinical assessment and diagnosis.</p>
+    </div>
+
+    <div class="form-layout">
+
+      <!-- Sidebar -->
+      <div class="form-sidebar">
+        <div class="form-sidebar-card">
+          <div class="sidebar-badge">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            AI Powered
+          </div>
+          <h5>Random Forest Model</h5>
+          <p>Trained on the UCI Heart Disease dataset using 100 decision trees. Each tree votes independently — the final prediction is the consensus of all 100.</p>
+        </div>
+
+        <div class="sidebar-accuracy">
+          <h6>Model Details</h6>
+          <div class="acc-row"><span>Algorithm</span><span class="acc-val">Random Forest</span></div>
+          <div class="acc-row"><span>Dataset</span><span class="acc-val">UCI Heart Disease</span></div>
+          <div class="acc-row"><span>Samples</span><span class="acc-val">303</span></div>
+          <div class="acc-row"><span>Test Accuracy</span><span class="acc-val">85%+</span></div>
+          <div class="acc-row"><span>Features</span><span class="acc-val">13</span></div>
+          <div class="acc-row"><span>Trees</span><span class="acc-val">100</span></div>
+        </div>
+      </div>
+
+      <!-- Form -->
+      <div class="form-main">
+        <form id="predictionForm" novalidate>
+
+          <!-- Section 1: Demographics -->
+          <div class="form-card sk-reveal">
+            <div class="form-card-header">
+              <div class="form-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+              <div>
+                <h5>Patient Demographics</h5>
+                <p>Basic patient information</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="sk-field">
+                <label for="age">Age <span class="req">*</span></label>
+                <input type="number" id="age" name="age" min="1" max="120" placeholder="e.g. 52" required />
+                <span class="field-hint">Years (1–120)</span>
+                <span class="field-error" id="err-age"></span>
+              </div>
+              <div class="sk-field">
+                <label for="sex">Biological Sex <span class="req">*</span></label>
+                <select id="sex" name="sex" required>
+                  <option value="" disabled selected>Select sex</option>
+                  <option value="0">Female</option>
+                  <option value="1">Male</option>
+                </select>
+                <span class="field-error" id="err-sex"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Cardiac Indicators -->
+          <div class="form-card sk-reveal">
+            <div class="form-card-header">
+              <div class="form-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+              </div>
+              <div>
+                <h5>Cardiac Indicators</h5>
+                <p>Primary heart health measurements</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="sk-field">
+                <label for="cp">Chest Pain Type <span class="req">*</span></label>
+                <select id="cp" name="cp" required>
+                  <option value="" disabled selected>Select type</option>
+                  <option value="0">Type 0 – Typical Angina</option>
+                  <option value="1">Type 1 – Atypical Angina</option>
+                  <option value="2">Type 2 – Non-Anginal Pain</option>
+                  <option value="3">Type 3 – Asymptomatic</option>
+                </select>
+                <span class="field-error" id="err-cp"></span>
+              </div>
+              <div class="sk-field">
+                <label for="trestbps">Resting Blood Pressure <span class="req">*</span></label>
+                <input type="number" id="trestbps" name="trestbps" min="60" max="250" placeholder="e.g. 120" required />
+                <span class="field-hint">mm Hg (60–250)</span>
