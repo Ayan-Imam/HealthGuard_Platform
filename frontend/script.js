@@ -78,3 +78,8 @@ function renderGauge(result){
   $('#scoreValue').textContent=`${result.probability.toFixed(0)}%`;
   makeChart('gaugeChart',{type:'doughnut',data:{datasets:[{data:[result.probability,100-result.probability],backgroundColor:['#191970','#efedf5'],borderWidth:0,borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'80%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
 }
+function renderRadar(values,result){
+  const keys=moduleName==='kidney'?['sc','hemo','bp','bu','bgr','sod']:['mean radius','mean texture','mean perimeter','mean area','mean concavity','mean compactness'];
+  const patient=keys.map(key=>{const band=result.reference[key],mid=(band[0]+band[1])/2;return Math.min(250,Math.max(0,Number(values[key])/Math.max(mid,.00001)*100));});
+  makeChart('radarChart',{type:'radar',data:{labels:keys.map(label),datasets:[{label:'Submitted (capped at 250)',data:patient,borderColor:'#191970',backgroundColor:'#19197022',pointRadius:3},{label:'Reference midpoint = 100',data:keys.map(()=>100),borderColor:'#FBA504',backgroundColor:'#FBA50411',pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:250,ticks:{stepSize:50}}},plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+}
