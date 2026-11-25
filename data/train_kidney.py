@@ -20,3 +20,10 @@ def load_data():
     y = df.classification.map({'ckd': 1, 'notckd': 0})
     if y.isna().any(): raise ValueError('Unknown CKD class')
     return X, y
+def train():
+    X, y = load_data()
+    train_X, test_X, train_y, test_y = train_test_split(X,y,test_size=.2,stratify=y,random_state=42)
+    model = make_pipeline(SimpleImputer(strategy='median'), RandomForestClassifier(n_estimators=100,random_state=42))
+    model.fit(train_X,train_y)
+    predicted = model.predict(test_X)
+    metrics = {'accuracy': float(accuracy_score(test_y,predicted)), 'samples':len(X), 'test_samples':len(test_X), 'confusion_matrix':confusion_matrix(test_y,predicted).tolist(), 'evaluation':'Stratified held-out 20%; training-only median imputation'}
