@@ -87,3 +87,24 @@ function renderPolar(result){
   const ranked=Object.entries(result.feature_importances).sort((a,b)=>b[1]-a[1]).slice(0,8);
   makeChart('polarChart',{type:'polarArea',data:{labels:ranked.map(([key])=>label(key)),datasets:[{data:ranked.map(([,value])=>value*100),backgroundColor:['#191970cc','#FBA504cc','#8e44adbb','#e67e22bb','#27ae60bb','#5c6bc0bb','#e74c3cbb','#9c8acbbb'],borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
 }
+function comparison(key,value,result){
+  const band=result.reference[key];
+  const options=metadata?.categories[key];
+  const numeric=options?options.indexOf(value):Number(value);
+  const outside=numeric<band[0]||numeric>band[1];
+  return {outside,range:options?options.filter((_,index)=>index>=band[0]&&index<=band[1]).join(' / '):`${fmt(band[0])}–${fmt(band[1])}`};
+}
+function renderRiskAreas(values,result){
+  const root=$('#riskAreasList');root.replaceChildren();
+  const ranked=Object.entries(result.feature_importances).filter(([key])=>key in values).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  for(const [key,weight] of ranked){
+    const item=document.createElement('div');item.className='risk-item';
+    const heading=document.createElement('div');heading.className='risk-title';
+    const title=document.createElement('strong');title.textContent=label(key);
+    const score=document.createElement('span');score.textContent=`${(weight*100).toFixed(1)}% weight`;
+    heading.append(title,score);
+    const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=`${weight/ranked[0][1]*100}%`;bar.append(fill);
+    const note=document.createElement('small');note.textContent=comparison(key,values[key],result).outside?'Outside dataset reference band':'Within dataset reference band';
+    item.append(heading,bar,note);root.append(item);
+  }
+}
