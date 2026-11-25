@@ -67,3 +67,20 @@ def validated(data, payload, module):
             if module == 'kidney' and name in DISCRETE and number not in DISCRETE[name]: raise ValueError(f'Invalid option: {name}')
             result[name] = number
     return result
+def predict(module):
+    try: payload = artifact(module)
+    except (OSError,RuntimeError): return jsonify(error='Model unavailable; run training script.'),503
+    try: values = validated(request.get_json(),payload,module)
+    except ValueError as error: return jsonify(error=str(error)),400
+    vector = dict(payload.get('means',{})); vector.update(values)
+    frame = pd.DataFrame([vector],columns=payload['features'])
+    model = payload['model']
+    prediction = int(model.predict(frame)[0])
+    disease_class = 1 if module == 'kidney' else 0
+    probability = float(model.predict_proba(frame)[0][list(model.classes_).index(disease_class)])*100
+    forest = model.named_steps['randomforestclassifier'] if hasattr(model,'named_steps') else model
+    labels = {0:'No CKD',1:'CKD'} if module == 'kidney' else {0:'Malignant',1:'Benign'}
+    return jsonify(prediction=prediction, probability=round(probability,2),label=labels[prediction],feature_importances=dict(zip(payload['features'],forest.feature_importances_.tolist())), reference=payload['reference'],metrics=payload['metrics'],disclaimer='Educational model vote score, not a clinical diagnosis or calibrated disease probability.')
+
+@app.post('/predict-kidney')
+def predict_kidney(): return predict('kidney')
