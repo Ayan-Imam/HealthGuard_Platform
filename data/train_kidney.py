@@ -12,3 +12,11 @@ from sklearn.metrics import accuracy_score, confusion_matrix
 ROOT = Path(__file__).resolve().parents[1]
 FEATURES = "age bp sg al su rbc pc pcc ba bgr bu sc sod pot hemo pcv wc rc htn dm cad appet pe ane".split()
 CATEGORIES = {"rbc": ["normal","abnormal"], "pc": ["normal","abnormal"], "pcc": ["notpresent","present"], "ba": ["notpresent","present"], "htn": ["no","yes"], "dm": ["no","yes"], "cad": ["no","yes"], "appet": ["good","poor"], "pe": ["no","yes"], "ane": ["no","yes"]}
+def load_data():
+    df = pd.read_csv(ROOT / 'data/kidney_disease.csv', na_values='?')
+    for name, values in CATEGORIES.items():
+        df[name] = df[name].map({value: i for i, value in enumerate(values)})
+    X = df[FEATURES].apply(pd.to_numeric, errors='raise')
+    y = df.classification.map({'ckd': 1, 'notckd': 0})
+    if y.isna().any(): raise ValueError('Unknown CKD class')
+    return X, y
