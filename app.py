@@ -1,10 +1,10 @@
 """HealthGuard local educational API. No measurements are persisted."""
 from pathlib import Path
 from functools import lru_cache
-import math, pickle, socket
+import math, pickle, runpy
 import pandas as pd
 import sklearn
-from flask import Flask, jsonify, request, send_from_directory, redirect
+from flask import Flask, jsonify, request, send_from_directory, Response
 from werkzeug.exceptions import HTTPException
 ROOT = Path(__file__).resolve().parent
 app = Flask(__name__, static_folder='frontend', static_url_path='/assets')
@@ -34,7 +34,37 @@ def home(): return send_from_directory(ROOT/'frontend','index.html')
 def dashboard(): return send_from_directory(ROOT/'frontend','dashboard.html')
 
 @app.get('/heart')
-def heart(): return redirect('http://localhost:5000/', code=302)
+def heart():
+    html = (ROOT/'modules/heart_disease/frontend/index.html').read_text(encoding='utf-8')
+    html = html.replace('href="style.css"', 'href="/heart/assets/style.css"').replace('src="script.js"', 'src="/heart/assets/script.js"')
+    html = html.replace('<li><a href="#hero"', '<li><a href="/dashboard">Dashboard</a></li><li><a href="#hero"', 1)
+    return Response(html, mimetype='text/html')
+
+@app.get('/heart/assets/<filename>')
+def heart_asset(filename):
+    folder = ROOT/'modules/heart_disease/frontend'
+    if filename == 'script.js':
+        script = (folder/filename).read_text(encoding='utf-8')
+        script = script.replace('fetch("/predict",', 'fetch("/predict-heart",')
+        script = script.replace('Is Flask running on port 5000?', 'Is HealthGuard running on port 8000?')
+        return Response(script, mimetype='text/javascript')
+    if filename == 'style.css': return send_from_directory(folder, filename)
+    return jsonify(error='Asset not found'), 404
+
+@lru_cache(maxsize=1)
+def heart_model():
+    return runpy.run_path(str(ROOT/'modules/heart_disease/app.py'))
+
+@app.post('/predict-heart')
+def predict_heart():
+    module = heart_model()
+    try: values = validated(request.get_json(), {'features':module['FEATURES']}, 'heart')
+    except ValueError as error: return jsonify(error=str(error)), 400
+    frame = pd.DataFrame([values], columns=module['FEATURES'])
+    model = module['MODEL']
+    return jsonify(prediction=int(model.predict(frame)[0]),
+        probability=round(float(model.predict_proba(frame)[0][list(model.classes_).index(1)])*100, 2),
+        feature_importances=module['FEATURE_IMPORTANCES'])
 @app.get('/kidney')
 def kidney(): return send_from_directory(ROOT/'frontend','kidney.html')
 
@@ -96,9 +126,10 @@ def status():
         try: result[module] = {'ready':True,**artifact(module)['metrics']}
         except (OSError,RuntimeError): result[module] = {'ready':False}
     try:
-        with socket.create_connection(('127.0.0.1',5000),timeout=.3): connected = True
-    except OSError: connected = False
-    result['heart'] = {'port_open':connected, 'note':'Port reachability only; imported model not independently evaluated.'}
+        heart_model()
+        result['heart'] = {'ready':True}
+    except (OSError, ValueError, RuntimeError):
+        result['heart'] = {'ready':False}
     return jsonify(result)
 
 if __name__ == '__main__':
