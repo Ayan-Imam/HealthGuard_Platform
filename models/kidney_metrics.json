@@ -1,0 +1,16 @@
+{
+  "accuracy": 1.0,
+  "samples": 400,
+  "test_samples": 80,
+  "confusion_matrix": [
+    [
+      30,
+      0
+    ],
+    [
+      0,
+      50
+    ]
+  ],
+  "evaluation": "Stratified held-out 20%; training-only median imputation"
+}
