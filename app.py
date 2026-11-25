@@ -84,3 +84,8 @@ def predict(module):
 
 @app.post('/predict-kidney')
 def predict_kidney(): return predict('kidney')
+@app.get('/cancer')
+def cancer(): return send_from_directory(ROOT/'frontend','cancer.html')
+
+@app.post('/predict-cancer')
+def predict_cancer(): return predict('cancer')
