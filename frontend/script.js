@@ -75,17 +75,17 @@ function makeChart(id,config){
   charts[id]=new Chart(document.getElementById(id),config);
 }
 function renderGauge(result){
-  $('#scoreValue').textContent=`${result.probability.toFixed(0)}%`;
-  makeChart('gaugeChart',{type:'doughnut',data:{datasets:[{data:[result.probability,100-result.probability],backgroundColor:['#191970','#efedf5'],borderWidth:0,borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'80%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+  $('#scoreValue').textContent=`${result.probability.toFixed(1)}%`;
+  makeChart('gaugeChart',{type:'doughnut',data:{datasets:[{data:[result.probability,100-result.probability],backgroundColor:[(moduleName==='kidney'?result.prediction===1:result.prediction===0)?'#e74c3c':'#27ae60','#efedf5'],borderWidth:0,borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'74%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
 }
 function renderRadar(values,result){
   const keys=moduleName==='kidney'?['sc','hemo','bp','bu','bgr','sod']:['mean radius','mean texture','mean perimeter','mean area','mean concavity','mean compactness'];
   const patient=keys.map(key=>{const band=result.reference[key],mid=(band[0]+band[1])/2;return Math.min(250,Math.max(0,Number(values[key])/Math.max(mid,.00001)*100));});
-  makeChart('radarChart',{type:'radar',data:{labels:keys.map(label),datasets:[{label:'Submitted (capped at 250)',data:patient,borderColor:'#191970',backgroundColor:'#19197022',pointRadius:3},{label:'Reference midpoint = 100',data:keys.map(()=>100),borderColor:'#FBA504',backgroundColor:'#FBA50411',pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:250,ticks:{stepSize:50}}},plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+  makeChart('radarChart',{type:'radar',data:{labels:keys.map(label),datasets:[{label:'Submitted (capped at 250)',data:patient,borderColor:'#191970',backgroundColor:'#19197022',pointRadius:5,pointBackgroundColor:'#191970',pointBorderColor:'#fff',pointBorderWidth:2},{label:'Reference midpoint = 100',data:keys.map(()=>100),borderColor:'#27ae60',backgroundColor:'#27ae6010',borderDash:[5,5],pointRadius:4}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:250,ticks:{stepSize:50}}},plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
 }
 function renderPolar(result){
   const ranked=Object.entries(result.feature_importances).sort((a,b)=>b[1]-a[1]).slice(0,8);
-  makeChart('polarChart',{type:'polarArea',data:{labels:ranked.map(([key])=>label(key)),datasets:[{data:ranked.map(([,value])=>value*100),backgroundColor:['#191970cc','#FBA504cc','#8e44adbb','#e67e22bb','#27ae60bb','#5c6bc0bb','#e74c3cbb','#9c8acbbb'],borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+  makeChart('polarChart',{type:'polarArea',data:{labels:ranked.map(([key])=>label(key)),datasets:[{data:ranked.map(([,value])=>value*100),backgroundColor:['#19197033','#FBA50433','#8e44ad33','#e67e2233','#27ae6033','#5c6bc033','#e74c3c33','#9c8acb33'],borderColor:['#191970','#FBA504','#8e44ad','#e67e22','#27ae60','#5c6bc0','#e74c3c','#9c8acb'],borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
 }
 function comparison(key,value,result){
   const band=result.reference[key];
@@ -98,13 +98,14 @@ function renderRiskAreas(values,result){
   const root=$('#riskAreasList');root.replaceChildren();
   const ranked=Object.entries(result.feature_importances).filter(([key])=>key in values).sort((a,b)=>b[1]-a[1]).slice(0,6);
   for(const [key,weight] of ranked){
-    const item=document.createElement('div');item.className='risk-item';
+    const outside=comparison(key,values[key],result).outside;
+    const item=document.createElement('div');item.className=`risk-item ${outside?'outside':'within'}`;
     const heading=document.createElement('div');heading.className='risk-title';
     const title=document.createElement('strong');title.textContent=label(key);
-    const score=document.createElement('span');score.textContent=`${(weight*100).toFixed(1)}% weight`;
+    const score=document.createElement('span');score.className='factor-badge';score.textContent=outside?'Outside reference':'Within reference';
     heading.append(title,score);
     const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('span');fill.style.width=`${weight/ranked[0][1]*100}%`;bar.append(fill);
-    const note=document.createElement('small');note.textContent=comparison(key,values[key],result).outside?'Outside dataset reference band':'Within dataset reference band';
+    const note=document.createElement('small');note.textContent=`Submitted: ${values[key]} · Reference: ${comparison(key,values[key],result).range} · Model weight: ${(weight*100).toFixed(1)}%`;
     item.append(heading,bar,note);root.append(item);
   }
 }
@@ -113,8 +114,8 @@ function renderTable(values,result){
   for(const [key,value] of Object.entries(values)){
     const comparisonResult=comparison(key,value,result);
     const row=document.createElement('tr');
-    for(const text of [label(key),String(value),comparisonResult.range,comparisonResult.outside?'Outside reference':'Within reference']){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}
-    row.lastChild.className=`flag ${comparisonResult.outside?'outside':''}`;body.append(row);
+    for(const text of [label(key),String(value),comparisonResult.range]){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}
+    row.children[1].className=`flag ${comparisonResult.outside?'outside':''}`;row.children[1].title=comparisonResult.outside?'Outside dataset reference':'Within dataset reference';body.append(row);
   }
 }
 form?.addEventListener('submit',async event=>{
@@ -126,8 +127,10 @@ form?.addEventListener('submit',async event=>{
     const result=await readJSON(`/predict-${moduleName}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
     $('#result').hidden=false;
     const high=moduleName==='kidney'?result.prediction===1:result.prediction===0;
+    $('#scoreExplanation').textContent=`The model returned a ${result.probability.toFixed(1)}% score for ${moduleName==='kidney'?'CKD':'malignancy'}, with a classification of ${result.label}.`;
+    $('#scoreValue').style.color=high?'#e74c3c':'#27ae60';
     $('#verdict').textContent=`Model classification: ${result.label}`;$('#verdict').className=`verdict ${high?'high':''}`;
-    $('#scoreValue').textContent=`${result.probability.toFixed(0)}%`;
+    $('#scoreValue').textContent=`${result.probability.toFixed(1)}%`;
     renderRiskAreas(values,result);renderTable(values,result);
     if(typeof Chart==='undefined')$('#chartError').textContent='Charts could not load from the CDN. The score and measurements remain available below.';
     else{$('#chartError').textContent='';renderGauge(result);renderRadar(values,result);renderPolar(result);}
