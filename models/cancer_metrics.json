@@ -1,0 +1,17 @@
+{
+  "accuracy": 0.9473684210526315,
+  "full_feature_accuracy": 0.956140350877193,
+  "samples": 569,
+  "test_samples": 114,
+  "confusion_matrix": [
+    [
+      38,
+      4
+    ],
+    [
+      2,
+      70
+    ]
+  ],
+  "evaluation": "Held-out 20%; 10 measured inputs, 20 training-mean-filled features"
+}
