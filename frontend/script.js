@@ -46,6 +46,8 @@ const form=$('#predictForm');
 const moduleName=document.body.dataset.module;
 let metadata=null;
 const charts={};
+let formRevision=0;
+form?.addEventListener("input",()=>{formRevision++;$("#result").hidden=true;});
 const names={age:'Age',bp:'Blood pressure',sg:'Specific gravity',al:'Albumin',su:'Urine sugar',rbc:'Red blood cells',pc:'Pus cells',pcc:'Pus cell clumps',ba:'Bacteria',bgr:'Random blood glucose',bu:'Blood urea',sc:'Serum creatinine',sod:'Sodium',pot:'Potassium',hemo:'Hemoglobin',pcv:'Packed cell volume',wc:'White blood cells',rc:'Red blood cell count',htn:'Hypertension',dm:'Diabetes mellitus',cad:'Coronary artery disease',appet:'Appetite',pe:'Pedal edema',ane:'Anemia'};
 function label(key){return names[key]||key.replace(/^mean /,'').replace(/^./,c=>c.toUpperCase());}
 function fmt(value){return Number(value).toLocaleString(undefined,{maximumFractionDigits:4});}
@@ -59,6 +61,7 @@ if(form){
   }).catch(error=>{$('#formError').textContent=error.message;});
   $('#sampleButton').addEventListener('click',()=>{
     if(!metadata)return;
+    formRevision++;
     for(const [key,value] of Object.entries(metadata.defaults)){
       const input=form.elements.namedItem(key);if(!input)continue;
       const options=metadata.categories[key];
@@ -68,7 +71,7 @@ if(form){
     $('#sampleNotice').textContent='Demo values loaded from training medians. These do not represent a real patient.';
     $('#result').hidden=true;
   });
-  form.addEventListener('reset',()=>{$('#result').hidden=true;$('#formError').textContent='';$('#sampleNotice').textContent='';});
+  form.addEventListener('reset',()=>{formRevision++;$('#result').hidden=true;$('#formError').textContent='';$('#sampleNotice').textContent='';});
 }
 function makeChart(id,config){
   charts[id]?.destroy();
@@ -120,11 +123,13 @@ function renderTable(values,result){
 }
 form?.addEventListener('submit',async event=>{
   event.preventDefault();if(!form.reportValidity())return;
+  const submittedRevision=formRevision;
   const submit=$('#submitButton');submit.disabled=true;submit.textContent='Analysing measurements…';$('#formError').textContent='';$('#result').hidden=true;
   try{
     if(!metadata)metadata=await readJSON(`/api/metadata/${moduleName}`);
     const values=Object.fromEntries(new FormData(form));
     const result=await readJSON(`/predict-${moduleName}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+    if(submittedRevision!==formRevision)return;
     $('#result').hidden=false;
     const high=moduleName==='kidney'?result.prediction===1:result.prediction===0;
     $('#scoreExplanation').textContent=`The model returned a ${result.probability.toFixed(1)}% score for ${moduleName==='kidney'?'CKD':'malignancy'}, with a classification of ${result.label}.`;
