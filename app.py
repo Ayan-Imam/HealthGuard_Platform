@@ -44,3 +44,26 @@ def metadata(module):
     try: data = artifact(module)
     except (OSError, RuntimeError): return jsonify(error='Model unavailable; run training script.'),503
     return jsonify({k:data.get(k,{}) for k in ['input_features','features','defaults','reference','categories','metrics']})
+DISCRETE = {'sg':[1.005,1.010,1.015,1.020,1.025],'al':list(range(6)),'su':list(range(6))}
+
+def validated(data, payload, module):
+    if not isinstance(data,dict): raise ValueError('Expected a JSON object.')
+    fields = payload.get('input_features',payload['features'])
+    if set(data) - set(fields): raise ValueError('Unknown input fields.')
+    result = {}
+    for name in fields:
+        value = data.get(name)
+        if value is None or value == '': raise ValueError(f'Missing measurement: {name}')
+        choices = payload.get('categories',{}).get(name)
+        if choices:
+            if value not in choices: raise ValueError(f'Invalid category: {name}')
+            result[name] = choices.index(value)
+        else:
+            if isinstance(value,bool) or not isinstance(value,(int,float,str)): raise ValueError(f'Invalid number: {name}')
+            try: number = float(value)
+            except (ValueError,TypeError): raise ValueError(f'Invalid number: {name}') from None
+            if not math.isfinite(number) or number < 0 or number > 1000000: raise ValueError(f'Out-of-range number: {name}')
+            if name == 'age' and number > 120: raise ValueError('Age must be between 0 and 120.')
+            if module == 'kidney' and name in DISCRETE and number not in DISCRETE[name]: raise ValueError(f'Invalid option: {name}')
+            result[name] = number
+    return result
