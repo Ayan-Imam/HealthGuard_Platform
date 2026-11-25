@@ -22,7 +22,7 @@ The original Heart_Disease_Classification folder remains untouched.
 ## Structure
 
 - `app.py`: local Flask backend and prediction API
-- `frontend/`: home, dashboard, Heart launcher, Kidney and Cancer forms
+- `frontend/`: home, dashboard, Kidney and Cancer forms
 - `modules/heart_disease/`: attributed copy of the existing Heart project
 - `data/`: datasets and reproducible training scripts
 - `models/`: model artifacts and evaluation metadata
@@ -51,3 +51,5 @@ These scores are one deterministic split, not cross-validation or external clini
 Run tests: `venv\Scripts\python -m unittest discover -s tests -v`.
 
 The platform binds to localhost with debug disabled. It is a local educational demo, not a production clinical service. The imported Heart app retains its original development-server behavior. No public deployment was requested or performed.
+
+Heart navigation links go through `/heart`, which redirects directly to the full predictor on port 5000. Start the Heart app in a second terminal before opening it. There is no intermediate launcher page.
