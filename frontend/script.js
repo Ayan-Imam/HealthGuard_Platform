@@ -83,3 +83,7 @@ function renderRadar(values,result){
   const patient=keys.map(key=>{const band=result.reference[key],mid=(band[0]+band[1])/2;return Math.min(250,Math.max(0,Number(values[key])/Math.max(mid,.00001)*100));});
   makeChart('radarChart',{type:'radar',data:{labels:keys.map(label),datasets:[{label:'Submitted (capped at 250)',data:patient,borderColor:'#191970',backgroundColor:'#19197022',pointRadius:3},{label:'Reference midpoint = 100',data:keys.map(()=>100),borderColor:'#FBA504',backgroundColor:'#FBA50411',pointRadius:2}]},options:{responsive:true,maintainAspectRatio:false,scales:{r:{min:0,max:250,ticks:{stepSize:50}}},plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
 }
+function renderPolar(result){
+  const ranked=Object.entries(result.feature_importances).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  makeChart('polarChart',{type:'polarArea',data:{labels:ranked.map(([key])=>label(key)),datasets:[{data:ranked.map(([,value])=>value*100),backgroundColor:['#191970cc','#FBA504cc','#8e44adbb','#e67e22bb','#27ae60bb','#5c6bc0bb','#e74c3cbb','#9c8acbbb'],borderWidth:1}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{font:{size:11}}}}}});
+}
