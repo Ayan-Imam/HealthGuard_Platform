@@ -35,8 +35,8 @@ async function updateStatus(){
       $$(`[data-status="${name}"]`).forEach(el=>el.textContent=data[name].ready?'Model ready':'Training required');
       $$(`[data-accuracy="${name}"]`).forEach(el=>el.textContent=data[name].ready?`${(100*data[name].accuracy).toFixed(2)}% held-out accuracy`:'Not evaluated');
     }
-    $$('[data-status="heart"]').forEach(el=>el.textContent=data.heart.port_open?'Port 5000 reachable':'Launch standalone app');
-    if($('#activeCount'))$('#activeCount').textContent=`${Number(data.kidney.ready)+Number(data.cancer.ready)}/2`;
+    $$('[data-status="heart"]').forEach(el=>el.textContent=data.heart.ready?'Model ready':'Model unavailable');
+    if($('#activeCount'))$('#activeCount').textContent=`${Number(data.kidney.ready)+Number(data.cancer.ready)+Number(data.heart.ready)}/3`;
     if($('#platformStatus'))$('#platformStatus').textContent='Online';
   }catch(error){$$('[data-status]').forEach(el=>el.textContent='Status unavailable');if($('#platformStatus'))$('#platformStatus').textContent='Unavailable';}
 }
