@@ -108,3 +108,12 @@ function renderRiskAreas(values,result){
     item.append(heading,bar,note);root.append(item);
   }
 }
+function renderTable(values,result){
+  const body=$('#submittedTableBody');body.replaceChildren();
+  for(const [key,value] of Object.entries(values)){
+    const comparisonResult=comparison(key,value,result);
+    const row=document.createElement('tr');
+    for(const text of [label(key),String(value),comparisonResult.range,comparisonResult.outside?'Outside reference':'Within reference']){const cell=document.createElement('td');cell.textContent=text;row.append(cell);}
+    row.lastChild.className=`flag ${comparisonResult.outside?'outside':''}`;body.append(row);
+  }
+}
