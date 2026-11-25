@@ -42,6 +42,7 @@ def heart():
         html = html.replace(f'<option value="{count}">{count}</option>',
             f'<option value="{count}">{count} — {count} major vessel{"s" if count != 1 else ""} visible on fluoroscopy</option>')
     html = html.replace('Coloured by fluoroscopy', 'Count of major vessels visualised using fluoroscopy; this number is not a disease stage.')
+    html = html.replace('</head>', '<link rel="stylesheet" href="/assets/heart-overrides.css"></head>')
     return Response(html, mimetype='text/html')
 
 @app.get('/heart/assets/<filename>')
