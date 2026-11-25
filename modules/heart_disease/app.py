@@ -85,3 +85,47 @@ MODEL, FEATURE_IMPORTANCES = load_or_train()
 
 @app.route("/")
 def index():
+    return send_from_directory(FRONTEND_DIR, "index.html")
+
+
+@app.route("/<path:filename>")
+def frontend_static(filename):
+    return send_from_directory(FRONTEND_DIR, filename)
+
+
+@app.route("/predict", methods=["POST"])
+def predict():
+    try:
+        data = request.get_json(force=True)
+        if data is None:
+            return jsonify({"error": "Invalid JSON body."}), 400
+
+        missing = [f for f in FEATURES if f not in data]
+        if missing:
+            return jsonify({"error": f"Missing features: {missing}"}), 400
+
+        values   = [float(data[f]) for f in FEATURES]
+        input_df = pd.DataFrame([values], columns=FEATURES)
+
+        prediction  = int(MODEL.predict(input_df)[0])
+        probability = float(MODEL.predict_proba(input_df)[0][1]) * 100
+
+        return jsonify({
+            "prediction":          prediction,
+            "probability":         round(probability, 2),
+            "feature_importances": FEATURE_IMPORTANCES,
+        })
+
+    except ValueError as ve:
+        return jsonify({"error": f"Invalid value: {ve}"}), 400
+    except Exception as e:
+        return jsonify({"error": f"Server error: {e}"}), 500
+
+
+# -- Entry point --------------------------------------------------------------
+if __name__ == "__main__":
+    print("\n" + "=" * 60)
+    print("  Heart Disease Risk Prediction  |  Flask Backend")
+    print("  Open http://127.0.0.1:5000 in your browser")
+    print("=" * 60 + "\n")
+    app.run(debug=True, port=5000)
