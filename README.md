@@ -52,4 +52,4 @@ Run tests: `venv\Scripts\python -m unittest discover -s tests -v`.
 
 The platform binds to localhost with debug disabled. It is a local educational demo, not a production clinical service. The imported Heart app retains its original development-server behavior. No public deployment was requested or performed.
 
-Heart navigation links go through `/heart`, which redirects directly to the full predictor on port 5000. Start the Heart app in a second terminal before opening it. There is no intermediate launcher page.
+Heart navigation links open `http://localhost:5000/` directly. The legacy `/heart` route redirects there for old bookmarks. Start the Heart app in a second terminal before opening it. There is no intermediate launcher page.
