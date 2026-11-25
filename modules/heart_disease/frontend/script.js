@@ -69,3 +69,75 @@ function initCounters() {
       const target = parseInt(e.target.getAttribute("data-count"), 10);
       let start = 0;
       const dur = 1800;
+      const step = Math.ceil(target / (dur / 16));
+      const timer = setInterval(() => {
+        start = Math.min(start + step, target);
+        e.target.textContent = start;
+        if (start >= target) clearInterval(timer);
+      }, 16);
+      obs.unobserve(e.target);
+    });
+  }, { threshold: 0.5 });
+  els.forEach(el => obs.observe(el));
+}
+
+// ── Navbar ─────────────────────────────────────────────────────
+function initNavbar() {
+  const toggle = $("navToggle");
+  const links  = $("navLinks");
+  if (toggle && links) {
+    toggle.addEventListener("click", () => {
+      links.classList.toggle("open");
+    });
+  }
+  // Active link on scroll
+  const sections = document.querySelectorAll("section[id], div[id]");
+  window.addEventListener("scroll", () => {
+    let cur = "";
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 120) cur = s.id;
+    });
+    document.querySelectorAll(".sk-navbar-links a").forEach(a => {
+      a.classList.toggle("active", a.getAttribute("href") === "#" + cur);
+    });
+  });
+}
+
+// ── Back to Top ───────────────────────────────────────────────
+function initBackToTop() {
+  const btn = $("backToTop");
+  if (!btn) return;
+  window.addEventListener("scroll", () => {
+    btn.classList.toggle("visible", window.scrollY > 400);
+  });
+  btn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+}
+
+// ── Gauge (Doughnut) ──────────────────────────────────────────
+function renderGauge(prob, isRisk) {
+  if (gaugeInst) gaugeInst.destroy();
+  const ctx = $("gaugeChart").getContext("2d");
+  const color = isRisk ? "#e74c3c" : "#27ae60";
+  gaugeInst = new Chart(ctx, {
+    type: "doughnut",
+    data: { datasets: [{ data: [prob, 100-prob], backgroundColor: [color, "rgba(25,25,112,0.06)"], borderColor: [color, "transparent"], borderWidth: [2,0], borderRadius: [8,0], hoverOffset: 0 }] },
+    options: {
+      responsive: true, maintainAspectRatio: true, cutout: "72%",
+      animation: { animateRotate: true, duration: 1200, easing: "easeOutQuart" },
+      plugins: { legend: { display: false }, tooltip: { enabled: false } }
+    }
+  });
+  const el = $("gaugePct");
+  el.textContent = prob.toFixed(1) + "%";
+  el.className = "gauge-pct " + (isRisk ? "high" : "low");
+}
+
+// ── Radar Chart ───────────────────────────────────────────────
+function renderRadar(vals) {
+  if (radarInst) radarInst.destroy();
+  const ctx = $("radarChart").getContext("2d");
+  const patient = RADAR_METRICS.map(m => Math.round(m.patientScore(vals)));
+  const healthy = RADAR_METRICS.map(m => m.healthy);
+  radarInst = new Chart(ctx, {
+    type: "radar",
+    data: {
