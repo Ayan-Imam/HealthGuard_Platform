@@ -70,3 +70,11 @@ if(form){
   });
   form.addEventListener('reset',()=>{$('#result').hidden=true;$('#formError').textContent='';$('#sampleNotice').textContent='';});
 }
+function makeChart(id,config){
+  charts[id]?.destroy();
+  charts[id]=new Chart(document.getElementById(id),config);
+}
+function renderGauge(result){
+  $('#scoreValue').textContent=`${result.probability.toFixed(0)}%`;
+  makeChart('gaugeChart',{type:'doughnut',data:{datasets:[{data:[result.probability,100-result.probability],backgroundColor:['#191970','#efedf5'],borderWidth:0,borderRadius:8}]},options:{responsive:true,maintainAspectRatio:false,cutout:'80%',plugins:{legend:{display:false},tooltip:{enabled:false}}}});
+}
