@@ -285,3 +285,75 @@ function renderResult(data, rawVals) {
   const panel = $("resultCard");
   panel.hidden = false;
   panel.classList.add("reveal");
+  setTimeout(() => panel.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+}
+
+// ── Validation ────────────────────────────────────────────────
+const VALIDATORS = {
+  age:      v => v>=1 && v<=120 ? null : "Enter a valid age (1–120).",
+  trestbps: v => v>=60 && v<=250 ? null : "Value must be 60–250 mm Hg.",
+  chol:     v => v>=100 && v<=600 ? null : "Value must be 100–600 mg/dL.",
+  thalach:  v => v>=50 && v<=250 ? null : "Value must be 50–250 bpm.",
+  oldpeak:  v => v>=0 && v<=10 ? null : "Value must be 0–10."
+};
+function validateField(k, raw) { if (raw===""||raw===null) return "Required."; if (VALIDATORS[k]) return VALIDATORS[k](parseFloat(raw)); return null; }
+function showFieldError(k, msg) {
+  const inp = document.getElementById(k) || document.querySelector(`[name="${k}"]`);
+  const e = $("err-" + k);
+  if (inp) inp.classList.toggle("invalid", !!msg);
+  if (e) { e.textContent = msg || ""; e.classList.toggle("visible", !!msg); }
+}
+function clearAllErrors() { FEATURE_KEYS.forEach(k => showFieldError(k, null)); $("globalError").hidden = true; }
+function getFormValues() { const v = {}; FEATURE_KEYS.forEach(k => { const el = document.getElementById(k) || document.querySelector(`[name="${k}"]`); v[k] = el ? el.value : ""; }); return v; }
+function validateAll(vals) { let ok = true; FEATURE_KEYS.forEach(k => { const e = validateField(k, vals[k]); if (e) { showFieldError(k, e); ok = false; } }); return ok; }
+
+function setLoading(on) {
+  $("predictBtn").disabled = on;
+  $("spinner").hidden = !on;
+  $("predictBtn").querySelector(".btn-label").textContent = on ? "Analysing…" : "Analyse My Risk";
+  $("predictBtn").querySelector(".btn-icon").style.display = on ? "none" : "";
+}
+
+// ── Submit ────────────────────────────────────────────────────
+$("predictionForm").addEventListener("submit", async e => {
+  e.preventDefault(); clearAllErrors();
+  const raw = getFormValues();
+  if (!validateAll(raw)) {
+    const f = document.querySelector("input.invalid, select.invalid");
+    if (f) f.scrollIntoView({ behavior: "smooth", block: "center" });
+    return;
+  }
+  const payload = {};
+  FEATURE_KEYS.forEach(k => { payload[k] = parseFloat(raw[k]); });
+  setLoading(true); $("resultCard").hidden = true;
+  try {
+    const resp = await fetch("/predict", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const data = await resp.json();
+    if (!resp.ok) throw new Error(data.error || `Server error ${resp.status}`);
+    renderResult(data, raw);
+  } catch (err) {
+    const ge = $("globalError");
+    ge.textContent = "⚠ " + (err.message.includes("fetch") ? "Cannot reach server. Is Flask running on port 5000?" : err.message);
+    ge.hidden = false;
+  } finally { setLoading(false); }
+});
+
+$("resetBtn").addEventListener("click", () => {
+  clearAllErrors(); $("resultCard").hidden = true;
+  $("resultCard").classList.remove("reveal");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+
+FEATURE_KEYS.forEach(k => {
+  const el = document.getElementById(k) || document.querySelector(`[name="${k}"]`);
+  if (el) {
+    el.addEventListener("input",  () => showFieldError(k, null));
+    el.addEventListener("change", () => showFieldError(k, null));
+  }
+});
+
+// ── Init ──────────────────────────────────────────────────────
+initScrollReveal();
+initCounters();
+initNavbar();
+initBackToTop();
