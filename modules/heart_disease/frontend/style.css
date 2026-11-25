@@ -557,3 +557,283 @@ a:hover { color: var(--amber); }
   font-weight: 700;
   color: rgba(25,25,112,0.07);
   line-height: 1;
+}
+
+.step-icon {
+  width: 72px; height: 72px;
+  background: var(--midnight);
+  border-radius: 20%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.5rem;
+  transition: background var(--trans);
+}
+.step-card:hover .step-icon {
+  background: var(--amber);
+}
+.step-icon svg { width: 32px; height: 32px; color: white; }
+.step-card:hover .step-icon svg { color: #000; }
+
+.step-card h5 {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 0.6rem;
+}
+.step-card p {
+  font-size: 0.9rem;
+  color: var(--body-text);
+  line-height: 1.65;
+}
+
+/* Arrow connector between steps */
+.steps-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--amber);
+  font-size: 1.5rem;
+  margin-top: -4rem;
+}
+
+/* ================================================================
+   FEATURES GRID — 13 Clinical Params
+   ================================================================ */
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1.5rem;
+}
+
+.feature-item {
+  background: var(--light);
+  border-radius: var(--r-md);
+  padding: 1.8rem 1.5rem;
+  text-align: center;
+  transition: margin-top var(--trans), box-shadow var(--trans), background var(--trans);
+  position: relative;
+  overflow: hidden;
+  cursor: default;
+}
+.feature-item:hover {
+  margin-top: -15px;
+  box-shadow: var(--shadow-hover);
+  background: var(--midnight);
+}
+.feature-item:hover h6 { color: var(--white); }
+.feature-item:hover p  { color: rgba(255,255,255,0.65); }
+.feature-item:hover .feat-icon-box { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cellipse cx='50' cy='50' rx='48' ry='40' fill='%23FBA504'/%3E%3C/svg%3E"); }
+.feature-item:hover .feat-icon-box svg { color: #000; }
+
+.feat-icon-box {
+  width: 72px; height: 72px;
+  background: var(--midnight);
+  border-radius: 20%;
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 1.2rem;
+  transition: all var(--trans);
+}
+.feat-icon-box svg { width: 28px; height: 28px; color: var(--light); transition: color var(--trans); }
+
+.feature-item h6 {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--dark);
+  margin-bottom: 0.4rem;
+  transition: color var(--trans);
+}
+.feature-item p {
+  font-size: 0.8rem;
+  color: var(--body-text);
+  line-height: 1.5;
+  transition: color var(--trans);
+}
+
+/* ================================================================
+   FACTS / STATS BAND — midnight blue full-width
+   ================================================================ */
+.fact-band {
+  background: var(--midnight);
+  padding: 5rem 0;
+  margin: 6rem 0;
+  position: relative;
+  overflow: hidden;
+}
+/* Blob overlays on dark band */
+.fact-band::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 300px 200px at 10% 50%, rgba(255,255,255,0.03) 0%, transparent 70%),
+    radial-gradient(ellipse 300px 200px at 90% 50%, rgba(255,255,255,0.03) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.fact-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.fact-item { padding: 1rem; }
+
+.fact-icon {
+  font-size: 2.2rem;
+  color: var(--amber);
+  margin-bottom: 1rem;
+  display: block;
+}
+.fact-item svg { width: 44px; height: 44px; color: var(--amber); margin-bottom: 1rem; }
+
+.fact-num {
+  font-family: var(--font-head);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--white);
+  display: block;
+  line-height: 1;
+  margin-bottom: 0.4rem;
+}
+.fact-underline {
+  width: 48px;
+  height: 2px;
+  background: var(--amber);
+  margin: 0.5rem auto;
+}
+.fact-label {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.65);
+}
+
+/* ================================================================
+   PREDICTION FORM SECTION
+   ================================================================ */
+.form-section { padding: 6rem 0; background: var(--white); }
+
+.form-layout {
+  display: grid;
+  grid-template-columns: 320px 1fr;
+  gap: 3rem;
+  align-items: start;
+}
+
+/* Sidebar info */
+.form-sidebar {
+  position: sticky;
+  top: 2rem;
+}
+.form-sidebar-card {
+  background: var(--midnight);
+  border-radius: var(--r-md);
+  padding: 2.2rem 2rem;
+  color: white;
+  margin-bottom: 1.5rem;
+}
+.form-sidebar-card h5 {
+  font-family: var(--font-head);
+  color: var(--white);
+  margin-bottom: 0.8rem;
+}
+.form-sidebar-card p {
+  font-size: 0.88rem;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.65;
+}
+.sidebar-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(251,165,4,0.15);
+  border: 1px solid rgba(251,165,4,0.4);
+  border-radius: 50rem;
+  padding: 4px 14px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--amber);
+  margin-bottom: 1rem;
+}
+.sidebar-accuracy {
+  background: var(--light);
+  border-radius: var(--r-md);
+  padding: 1.5rem;
+}
+.sidebar-accuracy h6 {
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  color: var(--body-text);
+  margin-bottom: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.acc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(25,25,112,0.07);
+  font-size: 0.85rem;
+}
+.acc-row:last-child { border-bottom: none; }
+.acc-row span:first-child { color: var(--body-text); }
+.acc-val {
+  font-family: var(--font-head);
+  font-weight: 700;
+  color: var(--midnight);
+}
+
+/* Form cards */
+.form-main {}
+
+.form-card {
+  background: var(--light);
+  border-radius: var(--r-md);
+  padding: 2.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.form-card-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 1.8rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 2px solid rgba(25,25,112,0.08);
+}
+
+.form-card-icon {
+  width: 44px; height: 44px;
+  background: var(--midnight);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.form-card-icon svg { width: 20px; height: 20px; color: white; }
+
+.form-card-header h5 {
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--dark);
+  margin: 0;
+}
+.form-card-header p {
+  font-size: 0.8rem;
+  color: var(--body-text);
+  margin: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.4rem;
+}
+
+/* Floating-label inputs */
+.sk-field {
+  position: relative;
