@@ -461,3 +461,158 @@
                 <label for="trestbps">Resting Blood Pressure <span class="req">*</span></label>
                 <input type="number" id="trestbps" name="trestbps" min="60" max="250" placeholder="e.g. 120" required />
                 <span class="field-hint">mm Hg (60–250)</span>
+                <span class="field-error" id="err-trestbps"></span>
+              </div>
+              <div class="sk-field">
+                <label for="chol">Serum Cholesterol <span class="req">*</span></label>
+                <input type="number" id="chol" name="chol" min="100" max="600" placeholder="e.g. 200" required />
+                <span class="field-hint">mg/dL (100–600)</span>
+                <span class="field-error" id="err-chol"></span>
+              </div>
+              <div class="sk-field">
+                <label for="fbs">Fasting Blood Sugar <span class="req">*</span></label>
+                <select id="fbs" name="fbs" required>
+                  <option value="" disabled selected>Select level</option>
+                  <option value="0">≤ 120 mg/dL (Normal)</option>
+                  <option value="1">> 120 mg/dL (High)</option>
+                </select>
+                <span class="field-error" id="err-fbs"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 3: ECG & Exercise -->
+          <div class="form-card sk-reveal">
+            <div class="form-card-header">
+              <div class="form-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div>
+                <h5>ECG & Exercise Results</h5>
+                <p>Electrocardiogram and stress test findings</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="sk-field">
+                <label for="restecg">Resting ECG Result <span class="req">*</span></label>
+                <select id="restecg" name="restecg" required>
+                  <option value="" disabled selected>Select result</option>
+                  <option value="0">0 – Normal</option>
+                  <option value="1">1 – ST-T Wave Abnormality</option>
+                  <option value="2">2 – Left Ventricular Hypertrophy</option>
+                </select>
+                <span class="field-error" id="err-restecg"></span>
+              </div>
+              <div class="sk-field">
+                <label for="thalach">Maximum Heart Rate <span class="req">*</span></label>
+                <input type="number" id="thalach" name="thalach" min="50" max="250" placeholder="e.g. 150" required />
+                <span class="field-hint">bpm (50–250)</span>
+                <span class="field-error" id="err-thalach"></span>
+              </div>
+              <div class="sk-field">
+                <label for="exang">Exercise Induced Angina <span class="req">*</span></label>
+                <select id="exang" name="exang" required>
+                  <option value="" disabled selected>Select option</option>
+                  <option value="0">No</option>
+                  <option value="1">Yes</option>
+                </select>
+                <span class="field-error" id="err-exang"></span>
+              </div>
+              <div class="sk-field">
+                <label for="oldpeak">Oldpeak – ST Depression <span class="req">*</span></label>
+                <input type="number" id="oldpeak" name="oldpeak" min="0" max="10" step="0.1" placeholder="e.g. 1.5" required />
+                <span class="field-hint">0–10 (exercise vs. rest)</span>
+                <span class="field-error" id="err-oldpeak"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 4: Advanced Tests -->
+          <div class="form-card sk-reveal">
+            <div class="form-card-header">
+              <div class="form-card-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              </div>
+              <div>
+                <h5>Advanced Cardiac Tests</h5>
+                <p>Fluoroscopy and thalassemia screening</p>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="sk-field">
+                <label for="slope">ST Slope <span class="req">*</span></label>
+                <select id="slope" name="slope" required>
+                  <option value="" disabled selected>Select slope type</option>
+                  <option value="0">0 – Upsloping</option>
+                  <option value="1">1 – Flat</option>
+                  <option value="2">2 – Downsloping</option>
+                </select>
+                <span class="field-error" id="err-slope"></span>
+              </div>
+              <div class="sk-field">
+                <label for="ca">Major Vessels (CA) <span class="req">*</span></label>
+                <select id="ca" name="ca" required>
+                  <option value="" disabled selected>Number of vessels</option>
+                  <option value="0">0</option>
+                  <option value="1">1</option>
+                  <option value="2">2</option>
+                  <option value="3">3</option>
+                </select>
+                <span class="field-hint">Coloured by fluoroscopy</span>
+                <span class="field-error" id="err-ca"></span>
+              </div>
+              <div class="sk-field">
+                <label for="thal">Thalassemia <span class="req">*</span></label>
+                <select id="thal" name="thal" required>
+                  <option value="" disabled selected>Select type</option>
+                  <option value="0">0 – Normal</option>
+                  <option value="1">1 – Fixed Defect</option>
+                  <option value="2">2 – Normal (variant)</option>
+                  <option value="3">3 – Reversible Defect</option>
+                </select>
+                <span class="field-error" id="err-thal"></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Action row -->
+          <div class="form-actions sk-reveal">
+            <button type="reset" class="btn-reset" id="resetBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-5.01"/></svg>
+              Reset Form
+            </button>
+            <button type="submit" class="btn-predict" id="predictBtn">
+              <svg class="btn-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <span class="btn-label">Analyse My Risk</span>
+              <span class="spinner" id="spinner" hidden></span>
+            </button>
+          </div>
+          <div class="global-error" id="globalError" hidden></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================================================================
+     RESULT PANEL
+     ================================================================ -->
+<section class="result-section" id="resultCard" hidden>
+  <div class="sk-container">
+
+    <div class="section-eyebrow">— — YOUR RESULTS — —</div>
+    <h2 class="section-heading" style="margin-bottom: 2.5rem;">Cardiac Risk Assessment Report</h2>
+
+    <!-- Score card -->
+    <div class="result-score-card">
+      <div class="gauge-wrap">
+        <canvas id="gaugeChart" width="220" height="220"></canvas>
+        <div class="gauge-center">
+          <span class="gauge-pct" id="gaugePct">—</span>
+          <span class="gauge-label">Risk Score</span>
+        </div>
+      </div>
+
+      <div class="result-verdict">
