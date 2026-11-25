@@ -27,3 +27,11 @@ def response_headers(response):
     response.headers['X-Content-Type-Options'] = 'nosniff'
     if request.path.startswith(('/predict','/api')): response.headers['Cache-Control'] = 'no-store'
     return response
+@app.get('/')
+def home(): return send_from_directory(ROOT/'frontend','index.html')
+
+@app.get('/dashboard')
+def dashboard(): return send_from_directory(ROOT/'frontend','dashboard.html')
+
+@app.get('/heart')
+def heart(): return send_from_directory(ROOT/'frontend','heart.html')
