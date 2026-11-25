@@ -213,3 +213,75 @@ function renderRiskAreas(vals, importances) {
   const list = $("riskAreasList");
   list.innerHTML = "";
   const scored = RISK_DEFS.map(d => {
+    const risk = d.riskFn(vals);
+    const imp  = (importances[d.key] || 0) * 100;
+    return { ...d, risk, imp, score: risk*0.7+imp*3 };
+  }).sort((a,b) => b.score - a.score);
+
+  scored.forEach(item => {
+    const tier = item.risk >= 65 ? "critical" : item.risk >= 35 ? "warning" : "good";
+    const tag  = tier === "critical" ? "High Risk" : tier === "warning" ? "Elevated" : "Normal";
+    const div  = mk("div");
+    div.className = `risk-area-item ${tier}`;
+    div.innerHTML = `
+      <div class="risk-area-top">
+        <span class="risk-area-name">${item.label}</span>
+        <span class="risk-area-tag ${tier}">${tag}</span>
+      </div>
+      <div class="risk-area-bar-track">
+        <div class="risk-area-bar-fill" style="width:0" data-pct="${item.risk}"></div>
+      </div>
+      <div class="risk-area-vals">
+        <span>${item.note}</span>
+        <span>Weight: ${item.imp.toFixed(1)}%</span>
+      </div>`;
+    list.appendChild(div);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      div.querySelector(".risk-area-bar-fill").style.width = item.risk + "%";
+    }));
+  });
+}
+
+// ── Submitted Table ───────────────────────────────────────────
+function renderTable(rawVals) {
+  const tbody = $("submittedTableBody");
+  tbody.innerHTML = "";
+  const numComp = {
+    age:{ ref:45, worse:v=>v>50 },
+    trestbps:{ ref:120, worse:v=>v>130 },
+    chol:{ ref:200, worse:v=>v>240 },
+    thalach:{ ref:155, worse:v=>v<130 },
+    oldpeak:{ ref:0, worse:v=>v>1 }
+  };
+  FEATURE_KEYS.forEach(k => {
+    const tr = mk("tr");
+    const c = numComp[k];
+    let flag = "";
+    if (c) { const pv = parseFloat(rawVals[k]); flag = c.worse(pv) ? "flag-bad" : "flag-ok"; }
+    tr.innerHTML = `<td>${FEATURE_LABELS[k]}</td><td class="val-patient ${flag}">${rawVals[k]}</td><td class="val-healthy">${HEALTHY_REF[k]}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// ── Render Result ─────────────────────────────────────────────
+function renderResult(data, rawVals) {
+  const { prediction, probability, feature_importances } = data;
+  const isRisk = prediction === 1;
+  const numVals = {};
+  FEATURE_KEYS.forEach(k => { numVals[k] = parseFloat(rawVals[k]); });
+
+  $("verdictBadge").className = "verdict-badge " + (isRisk ? "high" : "low");
+  $("verdictBadge").textContent = isRisk ? "⚠  Heart Disease Risk Detected" : "✓  No Heart Disease Detected";
+  $("verdictText").textContent = isRisk
+    ? `The model estimates a ${probability.toFixed(1)}% probability of heart disease based on the entered clinical profile.`
+    : `The model estimates only a ${probability.toFixed(1)}% probability — within the lower-risk range.`;
+
+  renderGauge(probability, isRisk);
+  renderRadar(numVals);
+  renderPolar(feature_importances);
+  renderRiskAreas(numVals, feature_importances);
+  renderTable(rawVals);
+
+  const panel = $("resultCard");
+  panel.hidden = false;
+  panel.classList.add("reveal");
