@@ -117,3 +117,22 @@ function renderTable(values,result){
     row.lastChild.className=`flag ${comparisonResult.outside?'outside':''}`;body.append(row);
   }
 }
+form?.addEventListener('submit',async event=>{
+  event.preventDefault();if(!form.reportValidity())return;
+  const submit=$('#submitButton');submit.disabled=true;submit.textContent='Analysing measurements…';$('#formError').textContent='';$('#result').hidden=true;
+  try{
+    if(!metadata)metadata=await readJSON(`/api/metadata/${moduleName}`);
+    const values=Object.fromEntries(new FormData(form));
+    const result=await readJSON(`/predict-${moduleName}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)});
+    $('#result').hidden=false;
+    const high=moduleName==='kidney'?result.prediction===1:result.prediction===0;
+    $('#verdict').textContent=`Model classification: ${result.label}`;$('#verdict').className=`verdict ${high?'high':''}`;
+    $('#scoreValue').textContent=`${result.probability.toFixed(0)}%`;
+    renderRiskAreas(values,result);renderTable(values,result);
+    if(typeof Chart==='undefined')$('#chartError').textContent='Charts could not load from the CDN. The score and measurements remain available below.';
+    else{$('#chartError').textContent='';renderGauge(result);renderRadar(values,result);renderPolar(result);}
+    $('#result').scrollIntoView({behavior:'smooth'});$('#resultHeading').focus({preventScroll:true});
+  }catch(error){$('#formError').textContent=error.name==='TimeoutError'?'Request timed out. Please try again.':error.message;}
+  finally{submit.disabled=false;submit.textContent=`Analyse ${moduleName==='kidney'?'Kidney':'Cancer'} Risk`;}
+});
+
