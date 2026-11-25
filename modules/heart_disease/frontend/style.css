@@ -1,0 +1,279 @@
+/* ==============================================================
+   Heart Disease Risk Prediction — SkiVault-Style Medical Theme
+   Design System: Midnight Blue #191970 · Amber #FBA504
+   Fonts: Jost (headings) · Heebo (body)
+   ============================================================== */
+
+/* -- Reset & Root ------------------------------------------------------ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --midnight:    #191970;
+  --midnight-dk: #14145f;
+  --midnight-lt: #1e1e8a;
+  --amber:       #FBA504;
+  --amber-lt:    #fbb12a;
+  --light:       #F6F4F9;
+  --white:       #ffffff;
+  --dark:        #04000B;
+  --body-text:   #726D7B;
+  --red:         #e74c3c;
+  --red-lt:      #ff6b6b;
+  --green:       #27ae60;
+  --green-lt:    #2ecc71;
+  --yellow:      #f39c12;
+  --page-bg:     #ffffff;
+  --navbar-bg:   #000000;
+
+  --font-head:   'Jost', sans-serif;
+  --font-body:   'Heebo', sans-serif;
+
+  --shadow-card: 0 4px 32px rgba(25,25,112,0.08);
+  --shadow-hover: 0 12px 48px rgba(25,25,112,0.18);
+  --trans: 0.5s ease;
+  --r-sm: 6px;
+  --r-md: 12px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  background: var(--page-bg);
+  color: var(--body-text);
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-head);
+  color: var(--dark);
+  line-height: 1.2;
+}
+h1 { font-size: 2.5rem; font-weight: 700; }
+h2 { font-size: 2rem;   font-weight: 700; }
+h3 { font-size: 1.75rem; font-weight: 600; }
+h4 { font-size: 1.5rem;  font-weight: 600; }
+h5 { font-size: 1.25rem; font-weight: 500; }
+h6 { font-size: 1rem;    font-weight: 500; }
+
+a { color: var(--midnight); text-decoration: none; transition: color var(--trans); }
+a:hover { color: var(--amber); }
+
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--light); }
+::-webkit-scrollbar-thumb { background: var(--midnight); border-radius: 3px; }
+
+/* ================================================================
+   NAVBAR
+   ================================================================ */
+.sk-navbar {
+  position: absolute;
+  top: 0; left: 0; width: 100%;
+  z-index: 100;
+  background: var(--navbar-bg);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  padding: 0 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sk-navbar-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 0;
+  text-decoration: none;
+}
+
+.brand-icon {
+  width: 44px; height: 44px;
+  background: var(--midnight);
+  border: 2px solid var(--amber);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.brand-icon svg { width: 24px; height: 24px; }
+
+.brand-text {
+  font-family: var(--font-head);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--white);
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+}
+.brand-text span {
+  display: block;
+  font-size: 0.65rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sk-navbar-links {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  list-style: none;
+}
+.sk-navbar-links a {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--light);
+  padding: 32px 0;
+  margin-right: 28px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.3s, border-color 0.3s;
+  text-decoration: none;
+}
+.sk-navbar-links a:hover,
+.sk-navbar-links a.active { color: var(--amber); border-bottom-color: var(--amber); }
+
+.sk-navbar-search {
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--dark);
+  background: var(--white);
+  border: none;
+  border-radius: 50rem;
+  padding: 0.4rem 1.4rem;
+  cursor: pointer;
+  transition: box-shadow 0.3s;
+}
+.sk-navbar-search:hover { box-shadow: 0 0 10px rgba(0,0,0,0.3); }
+
+.sk-navbar-toggler {
+  display: none;
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.4);
+  border-radius: 4px;
+  padding: 6px 10px;
+  cursor: pointer;
+  color: white;
+  font-size: 1.3rem;
+}
+
+/* ================================================================
+   HERO SECTION
+   ================================================================ */
+.hero-section {
+  background-color: var(--midnight);
+  position: relative;
+  overflow: hidden;
+  padding: 18rem 0 10rem;
+  margin-bottom: 6rem;
+}
+
+/* Blob decorations */
+.hero-blob {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.18;
+}
+.hero-blob-tl { top: 0; left: 0; width: 320px; }
+.hero-blob-tr { top: 0; right: 0; width: 280px; transform: scaleX(-1); }
+.hero-blob-bl { bottom: 0; left: 0; width: 260px; transform: scaleY(-1); }
+.hero-blob-br { bottom: 0; right: 0; width: 300px; transform: scale(-1); }
+.hero-blob-center {
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 500px; opacity: 0.08;
+}
+
+/* SVG wave at bottom */
+.hero-wave {
+  position: absolute;
+  bottom: -1px; left: 0; width: 100%;
+  line-height: 0;
+}
+.hero-wave svg { display: block; }
+
+.hero-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 3rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  align-items: center;
+}
+
+.hero-left { position: relative; z-index: 2; }
+
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--amber);
+  margin-bottom: 1.5rem;
+}
+.hero-eyebrow::before,
+.hero-eyebrow::after {
+  content: '';
+  display: block;
+  height: 2px;
+  background: var(--amber);
+}
+.hero-eyebrow::before { width: 30px; }
+.hero-eyebrow::after  { width: 15px; }
+
+.hero-title {
+  font-family: var(--font-head);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 700;
+  color: var(--white);
+  line-height: 1.25;
+  margin-bottom: 1.2rem;
+}
+.hero-title .highlight { color: var(--amber); }
+
+.hero-subtitle {
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: rgba(255,255,255,0.72);
+  line-height: 1.7;
+  margin-bottom: 2.5rem;
+  max-width: 480px;
+}
+
+.hero-buttons {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+/* Pill Buttons */
+.sk-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  border-radius: 50rem;
+  padding: 0.85rem 2.5rem;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: all var(--trans);
+  text-decoration: none;
+  line-height: 1;
+}
+.sk-btn:hover { box-shadow: 0 0 10px rgba(0,0,0,0.5); }
+
+.sk-btn-primary {
+  background: var(--midnight);
+  border-color: var(--midnight);
