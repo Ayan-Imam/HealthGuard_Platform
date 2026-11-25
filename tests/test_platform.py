@@ -38,6 +38,17 @@ class PlatformTests(unittest.TestCase):
         self.assertEqual(len(result.json['feature_importances']), 13)
         self.assertEqual(self.client.post('/predict-heart', json={}).status_code, 400)
 
+    def test_heart_rejects_invalid_categories_and_missing_model(self):
+        from unittest.mock import patch
+        values = dict(zip(['age','sex','cp','trestbps','chol','fbs','restecg','thalach','exang','oldpeak','slope','ca','thal'], [55,1,0,130,240,0,1,150,0,1,1,0,2]))
+        for field in ['sex','cp','fbs','restecg','exang','slope','ca','thal']:
+            invalid = dict(values); invalid[field] = 9
+            self.assertEqual(self.client.post('/predict-heart', json=invalid).status_code, 400)
+        with patch('app.heart_model', side_effect=FileNotFoundError):
+            response = self.client.post('/predict-heart', json=values)
+            self.assertEqual(response.status_code, 503)
+            self.assertIn('error', response.json)
+
     def test_predictions_match_models_and_disease_class(self):
         for module in ['kidney','cancer']:
             payload=artifact(module); values=self.values(module)
