@@ -8,3 +8,8 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score, confusion_matrix
 ROOT = Path(__file__).resolve().parents[1]
+def load_data():
+    dataset = load_breast_cancer(as_frame=True)
+    frame = dataset.frame
+    frame.to_csv(ROOT/'data/cancer.csv',index=False)
+    return dataset.data, dataset.target
