@@ -616,3 +616,158 @@
       </div>
 
       <div class="result-verdict">
+        <div class="verdict-badge" id="verdictBadge"></div>
+        <p class="verdict-text" id="verdictText"></p>
+        <p class="verdict-disclaimer">
+          ⚕ This tool is for educational purposes only. This is not a medical diagnosis — always consult a qualified cardiologist for clinical assessment.
+        </p>
+      </div>
+    </div>
+
+    <!-- Charts row 1 -->
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="result-card-header">
+          <span class="result-card-dot" style="background:#191970"></span>
+          <h5>Patient vs Healthy Baseline</h5>
+        </div>
+        <p class="result-card-sub">Radar comparing 6 key clinical metrics. Outer edge = optimal health (100).</p>
+        <div class="chart-wrap">
+          <canvas id="radarChart"></canvas>
+        </div>
+        <div class="radar-legend">
+          <span class="leg-item"><span class="leg-dot" style="background:#191970"></span>This Patient</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#27ae60"></span>Healthy Baseline</span>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-card-header">
+          <span class="result-card-dot" style="background:#e74c3c"></span>
+          <h5>Major Risk Areas</h5>
+        </div>
+        <p class="result-card-sub">Metrics where this patient deviates most from a healthy profile, weighted by model importance.</p>
+        <div class="risk-areas-list" id="riskAreasList"></div>
+      </div>
+    </div>
+
+    <!-- Charts row 2 -->
+    <div class="result-grid">
+      <div class="result-card">
+        <div class="result-card-header">
+          <span class="result-card-dot" style="background:#FBA504"></span>
+          <h5>Feature Importance (Model)</h5>
+        </div>
+        <p class="result-card-sub">Slice size = how much weight the Random Forest gives each feature.</p>
+        <div class="chart-wrap">
+          <canvas id="polarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="result-card">
+        <div class="result-card-header">
+          <span class="result-card-dot" style="background:#726D7B"></span>
+          <h5>Submitted Values</h5>
+        </div>
+        <p class="result-card-sub">Your entered values vs healthy reference ranges. Red = elevated, green = within range.</p>
+        <div style="overflow-x: auto;">
+          <table class="submitted-table">
+            <thead><tr><th>Feature</th><th>Your Value</th><th>Healthy Ref</th></tr></thead>
+            <tbody id="submittedTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Explainer -->
+    <div class="explainer-card">
+      <p>
+        The Random Forest model evaluates <strong>combinations of all 13 features</strong> across
+        100 independent decision trees — no single feature alone determines the result.
+        Feature importances reflect patterns from the <em>training dataset</em>, not a direct
+        causal relationship for this individual patient.
+      </p>
+    </div>
+
+  </div>
+</section>
+
+<!-- ================================================================
+     FOOTER
+     ================================================================ -->
+<footer class="sk-footer">
+  <div class="sk-container">
+    <div class="footer-grid">
+
+      <!-- Brand col -->
+      <div class="footer-brand-col">
+        <div class="footer-logo">
+          <div class="footer-logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#FBA504" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+            </svg>
+          </div>
+          <span class="footer-logo-text">HealthGuard AI</span>
+        </div>
+        <div class="footer-entity-badge">HEART DISEASE RISK PREDICTOR</div>
+        <p class="footer-desc">
+          An AI-powered cardiac risk assessment tool built on the UCI Heart Disease dataset.
+          Trained using Random Forest with 100 decision trees for maximum predictive accuracy.
+        </p>
+        <div class="footer-tech-tags">
+          <span class="tech-tag">Python</span>
+          <span class="tech-tag">Flask</span>
+          <span class="tech-tag">Random Forest</span>
+          <span class="tech-tag">Chart.js</span>
+          <span class="tech-tag">UCI Dataset</span>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <div class="footer-col-title">Quick Links</div>
+        <ul class="footer-links">
+          <li><a href="#hero">Home</a></li>
+          <li><a href="#howitworks">How It Works</a></li>
+          <li><a href="#features">Clinical Parameters</a></li>
+          <li><a href="#predict">Risk Predictor</a></li>
+          <li><a href="#resultCard">View Results</a></li>
+        </ul>
+      </div>
+
+      <!-- Disclaimer -->
+      <div>
+        <div class="footer-col-title">Disclaimer</div>
+        <ul class="footer-links">
+          <li><a href="#">Educational Use Only</a></li>
+          <li><a href="#">Not Medical Advice</a></li>
+          <li><a href="#">Consult a Cardiologist</a></li>
+        </ul>
+        <div style="margin-top: 1.5rem; padding: 1rem; background: rgba(251,165,4,0.1); border: 1px solid rgba(251,165,4,0.3); border-radius: 8px;">
+          <p style="font-size:0.8rem; color:rgba(255,255,255,0.65); line-height:1.6;">
+            ⚕ This tool is for <strong style="color:#FBA504">educational purposes</strong> only and is not a substitute for professional medical advice, diagnosis, or treatment.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="sk-container">
+    <div class="footer-bottom">
+      <p>Heart Disease Risk Predictor &nbsp;·&nbsp; Random Forest ML &nbsp;·&nbsp; Flask + Chart.js</p>
+      <p>© 2025 HealthGuard AI &nbsp;·&nbsp; Educational Project</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Back to top -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <polyline points="18 15 12 9 6 15"/>
+  </svg>
+</button>
+
+<script src="script.js"></script>
+</body>
+</html>
