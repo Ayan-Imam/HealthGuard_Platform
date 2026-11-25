@@ -1,0 +1,12 @@
+/* Match Kidney and Cancer: square icon at rest, true circle on hover. */
+.feature-item .feat-icon-box {
+  width: 72px;
+  height: 72px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+}
+.feature-item:hover .feat-icon-box {
+  background-image: none;
+  background-color: var(--amber);
+  border-radius: 50%;
+}
