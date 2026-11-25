@@ -35,3 +35,12 @@ def dashboard(): return send_from_directory(ROOT/'frontend','dashboard.html')
 
 @app.get('/heart')
 def heart(): return send_from_directory(ROOT/'frontend','heart.html')
+@app.get('/kidney')
+def kidney(): return send_from_directory(ROOT/'frontend','kidney.html')
+
+@app.get('/api/metadata/<module>')
+def metadata(module):
+    if module not in ['kidney','cancer']: return jsonify(error='Unknown module'),404
+    try: data = artifact(module)
+    except (OSError, RuntimeError): return jsonify(error='Model unavailable; run training script.'),503
+    return jsonify({k:data.get(k,{}) for k in ['input_features','features','defaults','reference','categories','metrics']})
