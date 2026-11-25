@@ -13,3 +13,13 @@ def load_data():
     frame = dataset.frame
     frame.to_csv(ROOT/'data/cancer.csv',index=False)
     return dataset.data, dataset.target
+def train():
+    X,y = load_data()
+    train_X,test_X,train_y,test_y = train_test_split(X,y,test_size=.2,stratify=y,random_state=42)
+    means = train_X.mean()
+    model = RandomForestClassifier(n_estimators=100,random_state=42)
+    model.fit(train_X,train_y)
+    mapped = test_X.copy()
+    mapped.iloc[:,10:] = means.iloc[10:].to_numpy()
+    predicted = model.predict(mapped)
+    metrics = {'accuracy':float(accuracy_score(test_y,predicted)), 'full_feature_accuracy':float(model.score(test_X,test_y)), 'samples':len(X), 'test_samples':len(test_X), 'confusion_matrix':confusion_matrix(test_y,predicted).tolist(), 'evaluation':'Held-out 20%; 10 measured inputs, 20 training-mean-filled features'}
