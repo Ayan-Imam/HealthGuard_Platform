@@ -1,0 +1,9 @@
+venv/
+.venv/
+.local/
+__pycache__/
+.git/
+.env
+tests/
+public/
+modules/heart_disease/model_cache.pkl
