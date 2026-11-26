@@ -17,9 +17,11 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import train_test_split
 
 # -- Paths --------------------------------------------------------------------
+
 BASE_DIR     = os.path.dirname(os.path.abspath(__file__))
 DATA_PATH    = os.path.join(BASE_DIR, "data", "heart.csv")
-MODEL_PATH   = os.path.join(BASE_DIR, "model_cache.pkl")
+CACHE_DIR = "/tmp" if os.environ.get("VERCEL") else BASE_DIR
+MODEL_PATH   = os.path.join(CACHE_DIR, "model_cache.pkl")
 FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 
 # -- Feature order (must match training) -------------------------------------
