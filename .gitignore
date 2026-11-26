@@ -6,5 +6,3 @@ model_cache.pkl
 .DS_Store
 *.log
 .local/
-.vercel/
-public/
