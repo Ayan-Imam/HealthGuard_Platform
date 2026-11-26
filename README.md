@@ -30,7 +30,7 @@ flowchart LR
     Scripts --> Artifacts
 ```
 
-The root [Flask application](app.py) serves the pages and handles inference. The shared [frontend](frontend/) contains the home page, dashboard, Kidney and Breast Cell forms, and their JavaScript. The Heart page reuses the [original module's interface](modules/heart_disease/frontend/). Flask adapts its asset URLs and prediction endpoint so it runs inside the same site.
+The [Flask application](app.py) serves the home page, dashboard, and three prediction forms. Each form sends its measurements to the endpoint for the selected model.
 
 When a form submits JSON, Flask checks the expected fields, numeric values, and allowed categories. It assembles a one-row pandas DataFrame in training-column order, calls the appropriate scikit-learn model, and returns the result to the browser. Submitted measurements stay in request memory. There is no patient database.
 
